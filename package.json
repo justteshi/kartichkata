@@ -8,9 +8,13 @@
   },
   "scripts": {
     "dev": "pnpm --filter @kartichkata/website dev",
-    "dev:all": "pnpm -r --parallel run dev",
-    "build": "pnpm -r run build",
-    "lint": "pnpm -r run lint",
-    "typecheck": "pnpm -r run typecheck"
+    "dev:all": "node scripts/verify-workspace-scripts.mjs dev && pnpm -r --parallel run dev",
+    "build": "node scripts/verify-workspace-scripts.mjs build && pnpm -r run build",
+    "lint": "node scripts/verify-workspace-scripts.mjs lint && pnpm -r run lint",
+    "typecheck": "node scripts/verify-workspace-scripts.mjs typecheck && pnpm -r run typecheck",
+    "dev:website": "pnpm --filter @kartichkata/website dev",
+    "dev:birthday-gabi": "pnpm --filter @kartichkata/birthday-gabi dev",
+    "dev:na-gabi": "pnpm --filter @kartichkata/na-gabi dev",
+    "dev:christmas": "pnpm --filter @kartichkata/christmas-archive dev"
   }
 }

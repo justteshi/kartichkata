@@ -20,3 +20,6 @@ coverage/
 Thumbs.db
 # Logs
 *.log
+# Browser test output
+playwright-report/
+test-results/

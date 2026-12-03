@@ -8,3 +8,16 @@ sharedWorkspaceLockfile: true
 # Vite's bundler requires its platform binary setup script.
 allowBuilds:
   esbuild: true
+  # Sass uses prebuilt watcher binaries; source compilation is unnecessary.
+  '@parcel/watcher': false
+
+overrides:
+  # Restore the imported React 18 cards' locked CSS types (motion 11 compatibility).
+  '@types/react@18.3.12>csstype': 3.2.3
+
+# motion 11 imports React types without declaring them. Resolve each app's own
+# React types instead of picking up the homepage's hoisted React 19 types.
+packageExtensions:
+  'framer-motion@11.18.2':
+    peerDependencies:
+      '@types/react': '^18.0.0 || ^19.0.0'
