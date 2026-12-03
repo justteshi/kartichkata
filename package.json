@@ -1,0 +1,16 @@
+{
+  "name": "kartichkata",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @kartichkata/website dev",
+    "dev:all": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck"
+  }
+}

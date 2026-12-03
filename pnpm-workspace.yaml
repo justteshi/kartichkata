@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'cards/*/*'
+  - 'packages/*'
+
+sharedWorkspaceLockfile: true
+
+# Vite's bundler requires its platform binary setup script.
+allowBuilds:
+  esbuild: true

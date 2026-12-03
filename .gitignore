@@ -1,0 +1,22 @@
+# Dependencies and package manager caches
+node_modules/
+.pnpm-store/
+# Build and tool output
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+.eslintcache
+# Local deployment state and secrets
+.vercel/
+.env
+.env.*
+!.env.example
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Logs
+*.log
