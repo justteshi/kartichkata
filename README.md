@@ -9,7 +9,7 @@ Kartichkata (kartichkata.com) is a personal creative project for creating person
 | `@kartichkata/website` | `apps/website` | 5173 | `kartichkata.com` |
 | `@kartichkata/birthday-gabi` | `cards/birthday/gabi` | 5174 | To be configured separately |
 | `@kartichkata/na-gabi` | `cards/personal/na-gabi` | 5175 | `na-gabi.kartichkata.com` |
-| `@kartichkata/christmas-archive` | `cards/christmas/archive` | 5176 | `xmas.kartichkata.com` |
+| `@kartichkata/xmas-cards` | `cards/christmas/xmas-cards` | 5176 | `xmas.kartichkata.com` |
 
 `packages/`, `templates/` and `scripts/` are reserved for concrete needs. The scripts directory contains a workspace script guard.
 
@@ -109,7 +109,7 @@ The workspace restores the cards' locked `csstype` 3.2.3 through a scoped overri
 
 Only esbuild's required binary setup script is allowed. Sass's optional `@parcel/watcher` source-build script is explicitly disabled because prebuilt binaries are available; no other install scripts are approved. Application-level npm locks and the redundant root npm lock are removed after successful installation.
 
-The imported React cards retain their Playwright suites (`pnpm --filter @kartichkata/birthday-gabi test:e2e` and `pnpm --filter @kartichkata/na-gabi test:e2e`); install the matching Playwright browser or use the optional executable override. The archive retains its Node test suite (`pnpm --filter @kartichkata/christmas-archive test`). Browser reports and results are ignored.
+The imported React cards retain their Playwright suites (`pnpm --filter @kartichkata/birthday-gabi test:e2e` and `pnpm --filter @kartichkata/na-gabi test:e2e`); install the matching Playwright browser or use the optional executable override. The archive retains its Node test suite (`pnpm --filter @kartichkata/xmas-cards test`). Browser reports and results are ignored.
 
 ### Migration verification
 

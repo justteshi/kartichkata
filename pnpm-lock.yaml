@@ -282,7 +282,7 @@ importers:
         specifier: 8.3.8
         version: 8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(sass@1.108.2)
 
-  cards/christmas/archive:
+  cards/christmas/xmas-cards:
     dependencies:
       '@fontsource-variable/fraunces':
         specifier: 5.3.0
