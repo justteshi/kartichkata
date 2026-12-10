@@ -170,6 +170,14 @@ export function Cake({ onDone }: { onDone: () => void }) {
         <div className="cake-wrap">
           <svg viewBox="0 0 300 260" aria-label={t('cake')}>
             <defs>
+              <linearGradient id="cake-vanilla" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#f3e1df" />
+                <stop offset="1" stopColor="#ebd0d0" />
+              </linearGradient>
+              <linearGradient id="cake-rose" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#efd8df" />
+                <stop offset="1" stopColor="#e5c4cf" />
+              </linearGradient>
               <radialGradient id="flame" cx="0.5" cy="0.85" r="0.9">
                 <stop offset="0" stopColor="#fff7d6" />
                 <stop offset=".45" stopColor="#ffcf6b" />
@@ -177,9 +185,9 @@ export function Cake({ onDone }: { onDone: () => void }) {
               </radialGradient>
             </defs>
             <ellipse cx="150" cy="238" rx="132" ry="12" fill="#e6d6c2" />
-            <rect x="40" y="150" width="220" height="88" rx="10" fill="#f3d3db" />
+            <rect x="40" y="150" width="220" height="88" rx="10" fill="url(#cake-rose)" />
             <path d={drips(40, 260, 158, 16)} fill="#fbeef1" />
-            <rect x="74" y="96" width="152" height="62" rx="8" fill="#fbf3ec" />
+            <rect x="74" y="96" width="152" height="62" rx="8" fill="url(#cake-vanilla)" />
             <path d={drips(74, 226, 104, 12)} fill="#e48aa4" />
             {[70, 110, 150, 190, 230].map(x => <circle key={x} cx={x} cy={204} r="4" fill="#a63c60" opacity=".7" />)}
             {xs.map((x, i) => <Candle key={i} x={x} lit={lit[i]} />)}
