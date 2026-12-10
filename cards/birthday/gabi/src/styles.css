@@ -68,13 +68,12 @@ h2 em, h1 em { font-style: italic; color: var(--peony-deep); }
 .lede { color: var(--muted); max-width: 36ch; margin: 22px 0 0; line-height: 1.8; text-wrap: pretty; }
 .hint { font-size: 13px; color: var(--muted); letter-spacing: .02em; }
 
-/* Chapters stay in normal document flow. Width controls the rhythm, so browser
-   toolbars and keyboard height cannot resize every chapter during a scroll. */
+/* Each chapter fills a stable viewport and grows only when its content needs it.
+   svh avoids resizing the document as mobile browser controls appear/disappear. */
 .story { position: relative; z-index: 1; overflow-x: clip; }
-section.block { position: relative; padding: clamp(72px, 9vw, 128px) 24px; }
+section.block { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: clamp(48px, 6svh, 80px) 24px; }
 .wrap { width: min(760px, 100%); min-width: 0; margin-inline: auto; }
 .wrap-narrow { max-width: 640px; }
-section.hero, section.sky { display: flex; align-items: center; min-height: 640px; }
 .hero .wrap { width: min(1100px, 100%); }
 #cat > .wrap { position: relative; }
 .sky-content { position: relative; pointer-events: none; }
@@ -85,9 +84,6 @@ section.hero, section.sky { display: flex; align-items: center; min-height: 640p
 .message-option[data-active="true"] { visibility: visible; }
 .message-option > p { margin: 0; }
 .book-note .message-option > p { margin: 8px auto 0; }
-@media (min-width: 768px) {
-  section.hero, section.sky { min-height: 800px; }
-}
 .center { text-align: center; }
 .center .lede { margin-inline: auto; }
 

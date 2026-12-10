@@ -78,3 +78,25 @@ test('shows petting progress up to five and preserves the cat milestones', async
   await expect(progress).toHaveText('5/5')
   await expect(page.getByText('Котките определено те разбират.', { exact: true })).toBeVisible()
 })
+
+test('fills the viewport and holds chapter animations until the chapter is in view', async ({ page }) => {
+  const sizes = await page.locator('#story > section').evaluateAll(sections => sections.map(section => section.getBoundingClientRect().height))
+  const viewportHeight = await page.evaluate(() => window.innerHeight)
+  for (const height of sizes) expect(height).toBeGreaterThanOrEqual(viewportHeight - 1)
+
+  const mountain = page.locator('#mountain')
+  const marker = mountain.locator('circle').last()
+  await page.evaluate(() => {
+    const section = document.getElementById('mountain')!
+    window.scrollTo(0, section.offsetTop - window.innerHeight * 0.8)
+  })
+  await expect(mountain).toHaveAttribute('data-entered', 'false')
+  // Even after the entire animation duration, a glimpse cannot consume it.
+  await page.waitForTimeout(4_000)
+  await expect(marker).toHaveAttribute('cy', '232')
+
+  await page.evaluate(() => window.scrollTo(0, document.getElementById('mountain')!.offsetTop))
+  await expect(mountain).toHaveAttribute('data-entered', 'true')
+  await expect.poll(() => marker.getAttribute('cy'), { timeout: 7_000 }).not.toBe('232')
+  await expect(mountain.locator('.hike-caption .message-option[data-active="true"]')).toContainText('Stay a little while', { timeout: 7_000 })
+})

@@ -4,7 +4,7 @@ import { useLanguage } from './i18n'
 import { ClueMark, useHunt } from './hunt'
 import { Peony, Sparkle } from './art'
 import { burst, ease, Reveal } from './fx'
-import { MessageSlot, StorySection } from './StorySection'
+import { MessageSlot, StorySection, useSectionEntered } from './StorySection'
 
 
 /* ---------- hero ---------- */
@@ -69,12 +69,13 @@ function Flower({ delay, className, tilt, clue }: { delay: number; className: st
   const hunt = useHunt()
   const ref = useRef<HTMLButtonElement>(null)
   const p = useMotionValue(0)
-  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const entered = useSectionEntered()
+  const inView = useInView(ref, { once: true, amount: 0.65 })
   useEffect(() => {
-    if (!inView) return
+    if (!entered || !inView) return
     const c = animate(p, 1, { duration: 3.8, delay, ease: [0.45, 0, 0.2, 1] })
     return () => c.stop()
-  }, [inView, delay, p])
+  }, [entered, inView, delay, p])
   const ruffle = (e: React.MouseEvent) => {
     animate(p, [1, 0.8, 1], { duration: 1.1, ease: 'easeInOut' })
     burst(e.clientX, e.clientY, 8)
@@ -181,18 +182,23 @@ export function Shelf() {
 
 /* ---------- mountain hike ---------- */
 export function Hike() {
+  return <StorySection id="mountain" className="hike" center><HikeContent /></StorySection>
+}
+
+function HikeContent() {
   const { t } = useLanguage()
   const hunt = useHunt()
   const ref = useRef<HTMLDivElement>(null)
   const trail = useRef<SVGPathElement>(null)
   const [top, setTop] = useState(false)
   const p = useMotionValue(0)
-  const inView = useInView(ref, { once: true, amount: 'some' })
+  const entered = useSectionEntered()
+  const inView = useInView(ref, { once: true, amount: 0.65 })
   useEffect(() => {
-    if (!inView) return
+    if (!entered || !inView) return
     const c = animate(p, 1, { duration: 3.4, delay: 0.3, ease: [0.45, 0, 0.25, 1] })
     return () => c.stop()
-  }, [inView, p])
+  }, [entered, inView, p])
   const pt = (v: number) => { const t = trail.current; return t ? t.getPointAtLength(v * t.getTotalLength()) : { x: 30, y: 232 } }
   const cx = useTransform(p, v => pt(v).x)
   const cy = useTransform(p, v => pt(v).y)
@@ -206,7 +212,7 @@ export function Hike() {
     }
   })
   return (
-    <StorySection id="mountain" className="hike" center>
+    <>
       <Reveal><span className="eyebrow">{t('hiker')}</span><h2>{t('hikeBefore')}<em>{t('hikeEm')}</em></h2></Reveal>
       <div className="hike-art" ref={ref}>
       <svg viewBox="0 0 400 240" aria-label={t('trail')}>
@@ -239,7 +245,7 @@ export function Hike() {
         { id: 'climbing', content: <p>{t('climbing')}</p> },
         { id: 'summit', content: <p>{t('summit')}</p> },
       ]} />
-    </StorySection>
+    </>
   )
 }
 

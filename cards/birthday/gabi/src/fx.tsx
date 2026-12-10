@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Petal } from './art'
-import { useEntranceAnimation } from './StorySection'
+import { useEntranceAnimation, useSectionEntered } from './StorySection'
 
 export const ease = [0.22, 1, 0.36, 1] as const
 
@@ -92,13 +92,12 @@ export function Petals({ count = 7 }: { count?: number }) {
 
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const animate = useEntranceAnimation()
+  const entered = useSectionEntered()
   return (
     <motion.div
       className={className}
       initial={animate ? { opacity: 0 } : false}
-      animate={animate ? undefined : { opacity: 1 }}
-      whileInView={animate ? { opacity: 1 } : undefined}
-      viewport={{ once: true, amount: 'some' }}
+      animate={{ opacity: !animate || entered ? 1 : 0 }}
       transition={{ duration: 1, delay, ease }}
     >
       {children}

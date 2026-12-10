@@ -1,4 +1,9 @@
-import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { createContext, forwardRef, useContext, useEffect, useImperativeHandle, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+
+import { useInView } from 'motion/react'
+
+const SectionEntered = createContext(true)
+export const useSectionEntered = () => useContext(SectionEntered)
 
 const ENTRANCE_QUERY = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
@@ -17,13 +22,30 @@ export function useEntranceAnimation() {
 
 type SectionProps = ComponentPropsWithoutRef<'section'> & { center?: boolean; narrow?: boolean }
 
-/** One untransformed, naturally sized container for every chapter. */
+/** A full-screen chapter; its entrance starts once it reaches the upper viewport. */
 export const StorySection = forwardRef<HTMLElement, SectionProps>(function StorySection(
   { children, className = '', center, narrow, ...props }, ref,
 ) {
+  const section = useRef<HTMLElement>(null)
+  useImperativeHandle(ref, () => section.current!, [])
+  const [height, setHeight] = useState(() => window.innerHeight)
+  useEffect(() => {
+    const resize = () => setHeight(window.innerHeight)
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
+  // A narrow observation band at 20–25% of the viewport prevents a glimpse of
+  // the next chapter from consuming its one-time animations. Pixel margins
+  // avoid IntersectionObserver's width-relative percentage calculations.
+  const entered = useInView(section, {
+    once: true,
+    margin: `${-height * 0.2}px 0px ${-height * 0.75}px 0px`,
+  })
   return (
-    <section {...props} ref={ref} className={`block ${className}`}>
-      <div className={`wrap${center ? ' center' : ''}${narrow ? ' wrap-narrow' : ''}`}>{children}</div>
+    <section {...props} ref={section} className={`block ${className}`} data-entered={entered}>
+      <SectionEntered.Provider value={entered}>
+        <div className={`wrap${center ? ' center' : ''}${narrow ? ' wrap-narrow' : ''}`}>{children}</div>
+      </SectionEntered.Provider>
     </section>
   )
 })
