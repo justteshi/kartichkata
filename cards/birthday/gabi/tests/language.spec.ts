@@ -1,36 +1,29 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test('switches all copy without resetting the card or the treasure hunt', async ({ page }) => {
+test('switches languages without resetting the bookshelf or scratch card', async ({ page }) => {
   await page.goto('/?lang=en#story')
-  await page.getByRole('button', { name: 'Quiet Mornings', exact: true }).click()
-  await page.getByRole('button', { name: 'Next wish', exact: true }).click()
+  await page.getByRole('button', { name: 'A Place to Belong', exact: true }).click()
   const scratch = page.getByRole('button', { name: /Scratch card\. Press Enter/ })
   await scratch.focus()
   await page.keyboard.press('Enter')
-  await page.getByRole('button', { name: 'Find out who wrote it' }).click()
   await page.getByRole('button', { name: 'Български', exact: true }).click()
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg')
-  await expect(page).toHaveTitle('За Габи')
-  await expect(page.getByRole('button', { name: 'Тихи сутрини', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('group', { name: 'Пожелание: Без да бързаш', exact: true })).toHaveAttribute('aria-hidden', 'false')
+  await expect(page).toHaveTitle('Честит рожден ден, Габи')
+  await expect(page.getByRole('button', { name: 'Място за теб', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('button', { name: 'Пожеланието е разкрито' })).toHaveAttribute('aria-disabled', 'true')
-  await expect(page.locator('.tracker-clue')).toContainText('рафта с книгите')
-  await expect(page.locator('.letter')).toContainText('Мила Габи,')
-  await page.getByRole('button', { name: 'Щастлив край', exact: true }).click()
-  await expect(page.locator('.tracker-clue')).toContainText('Между страниците')
+  await page.getByRole('button', { name: 'Мечти', exact: true }).click()
 
   await page.getByRole('button', { name: 'English', exact: true }).click()
-  await expect(page.locator('.tracker-clue')).toContainText('Between its pages')
-  await expect(page.getByRole('button', { name: 'Quiet Mornings', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: 'A Place to Belong', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('button', { name: 'Български', exact: true }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg')
 })
 
 test('Bulgarian intro, Cyrillic font selection, and phone layout work', async ({ page }) => {
-  await page.goto('/?lang=bg')
+  await page.goto('/?lang=bg#intro')
   await page.getByRole('button', { name: 'Отвори печата' }).click()
   const candles = page.getByRole('button', { name: /Духни свещичка/ })
   await expect(candles).toHaveCount(5, { timeout: 6_000 })

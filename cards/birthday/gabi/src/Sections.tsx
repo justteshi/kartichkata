@@ -1,8 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { animate, AnimatePresence, motion, motionValue, useInView, useIsPresent, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'motion/react'
-import { INITIALS } from './content'
+import { animate, AnimatePresence, motion, motionValue, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'motion/react'
 import { useLanguage } from './i18n'
-import type { Translation } from './locales/en'
 import { ClueMark, useHunt } from './hunt'
 import { Peony, Sparkle } from './art'
 import { burst, ease, Reveal } from './fx'
@@ -43,6 +41,7 @@ function Letters({ text, delay }: { text: string; delay: number }) {
 
 export function Hero() {
   const { t, content: { NAME } } = useLanguage()
+  const reducedMotion = useReducedMotion()
   return (
     <StorySection id="birthday" className="hero" center>
       <motion.span className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>
@@ -52,10 +51,13 @@ export function Hero() {
         <Letters text={t('birthday')} delay={0.2} />
         <span className="name"><Letters text={NAME} delay={1.0} /></span>
       </h1>
+      <motion.p className="lede hero-note" initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4, duration: 0.8 }}>
+        {t('heroNote')}
+      </motion.p>
       <motion.button className="scroll-cue" onClick={() => document.getElementById('peonies')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2, duration: 1, ease }}>
+        initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2, duration: 1, ease }}>
         <span>{t('scroll')}</span>
-        <span className="mouse"><motion.i animate={{ y: [0, 10, 0], opacity: [1, 0.2, 1] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} /></span>
+        <span className="mouse"><motion.i animate={reducedMotion ? undefined : { y: [0, 10, 0], opacity: [1, 0.2, 1] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} /></span>
       </motion.button>
     </StorySection>
   )
@@ -91,7 +93,6 @@ export function Bloom() {
   return (
     <StorySection id="peonies" center>
       <Reveal>
-        <span className="eyebrow">{t('flowerEyebrow')}</span>
         <h2>{t('flowerBefore')}<em>{t('flowerEm')}</em></h2>
         <p className="lede">{t('flowerText')}</p>
       </Reveal>
@@ -242,118 +243,9 @@ export function Hike() {
   )
 }
 
-/* ---------- wishes: a never-ending stack of photo postcards ---------- */
-const wishImage = (file: string) => `./images/wishes/${file}`
-const wishCardMotion = {
-  enter: (direction: number) => ({ x: direction * 56, rotate: direction * 1.5, scale: 0.985, opacity: 0 }),
-  center: {
-    x: 0, rotate: 0, scale: 1, opacity: 1,
-    transition: { type: 'spring' as const, stiffness: 300, damping: 30, mass: 0.8 },
-  },
-  exit: (direction: number) => ({
-    x: direction * -160, rotate: direction * -5, scale: 0.97, opacity: 0,
-    transition: { duration: 0.28, ease: [0.4, 0, 1, 1] },
-  }),
-}
-
-function WishCard({ wish, direction, onMove }: { wish: Translation['WISHES'][number]; direction: number; onMove: (step: number, focus?: boolean) => void }) {
-  const { t } = useLanguage()
-  const reducedMotion = useReducedMotion()
-  const present = useIsPresent()
-  const gone = useRef(false)
-  const leave = (step: number) => {
-    if (gone.current) return
-    gone.current = true
-    onMove(step)
-  }
-  return (
-    <motion.div
-      className="wish-card"
-      custom={direction}
-      variants={wishCardMotion}
-      initial={reducedMotion ? false : 'enter'}
-      animate="center"
-      exit={reducedMotion ? { opacity: 0 } : 'exit'}
-      drag="x"
-      dragMomentum={false}
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.55}
-      onDragEnd={(_, info) => {
-        const direction = Math.sign(info.offset.x || info.velocity.x)
-        if (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 600) leave(-direction)
-      }}
-      tabIndex={present ? 0 : -1}
-      role="group"
-      aria-hidden={!present}
-      aria-roledescription={t('slide')}
-      aria-label={t('wishLabel', { title: wish.title })}
-      onKeyDown={e => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault()
-          if (!gone.current) {
-            gone.current = true
-            onMove(e.key === 'ArrowRight' ? 1 : -1, true)
-          }
-        }
-      }}
-    >
-      <div className="wish-photo">
-        <img src={wishImage(wish.image)} alt={wish.alt} loading="lazy" draggable={false} width="900" height="1050" />
-      </div>
-      <div className="wish-caption"><h3>{wish.title}</h3><p>{wish.text}</p></div>
-    </motion.div>
-  )
-}
-
-export function Wishes() {
-  const { t, content: { WISHES } } = useLanguage()
-  const [{ index, turn, direction }, setDeck] = useState({ index: 0, turn: 0, direction: -1 })
-  const ref = useRef<HTMLDivElement>(null)
-  const restoreFocus = useRef(false)
-  const move = (step: number, focus = false) => {
-    if (!step) return
-    restoreFocus.current = focus
-    setDeck(deck => ({
-      index: (deck.index + step + WISHES.length) % WISHES.length,
-      turn: deck.turn + 1, direction: Math.sign(step),
-    }))
-  }
-  // Cache all five local photos when this chapter approaches the viewport.
-  useEffect(() => {
-    if (!restoreFocus.current) return
-    ref.current?.querySelector<HTMLElement>('.wish-card[aria-hidden="false"]')?.focus({ preventScroll: true })
-    restoreFocus.current = false
-  }, [turn])
-  const near = useInView(ref, { once: true, margin: '400px' })
-  useEffect(() => {
-    if (!near) return
-    WISHES.forEach(wish => { const image = new Image(); image.src = wishImage(wish.image) })
-  }, [near, WISHES])
-  const wish = WISHES[index]
-  return (
-    <StorySection id="wishes" center>
-      <Reveal><span className="eyebrow">{t('wishesEyebrow', { n: WISHES.length })}</span><h2>{t('wishesBefore')}<em>{t('wishesEm')}</em></h2><p className="lede">{t('wishesText')}</p></Reveal>
-      <div className="deck" ref={ref} role="region" aria-roledescription={t('carousel')} aria-label={t('wishesLabel')}>
-        <div className="wish-backing wish-backing-far" aria-hidden />
-        <div className="wish-backing wish-backing-near" aria-hidden />
-        <AnimatePresence custom={direction} initial={false}>
-          <WishCard key={turn} wish={wish} direction={direction} onMove={move} />
-        </AnimatePresence>
-      </div>
-      <div className="wish-controls">
-        <button className="wish-arrow" onClick={() => move(-1)} aria-label={t('previous')}>←</button>
-        <div className="wish-dots" role="group" aria-label={t('choose')}>
-          {WISHES.map((w, i) => <button key={w.image} onClick={() => move(i - index)} aria-label={t('showWish', { title: w.title })} aria-current={i === index ? 'true' : undefined} />)}
-        </div>
-        <button className="wish-arrow" onClick={() => move(1)} aria-label={t('next')}>→</button>
-      </div>
-      <p className="sr-only" aria-live="polite" aria-atomic="true">{wish.title}</p>
-    </StorySection>
-  )
-}
-
 /* ---------- scratch card ---------- */
 export function Scratch() {
+  const reducedMotion = useReducedMotion()
   const { t, content: { SCRATCH_PRIZE } } = useLanguage()
   const scratchHere = t('scratchHere')
   const cv = useRef<HTMLCanvasElement>(null)
@@ -421,7 +313,7 @@ export function Scratch() {
           }}
         >
           <div className="prize" aria-hidden={!done}><h3>{SCRATCH_PRIZE.title}</h3><p>{SCRATCH_PRIZE.text}</p></div>
-          <motion.canvas ref={cv} aria-hidden="true" animate={{ opacity: done ? 0 : 1 }} transition={{ duration: 0.8 }} style={{ pointerEvents: done ? 'none' : 'auto' }} />
+          <motion.canvas ref={cv} aria-hidden="true" animate={{ opacity: done ? 0 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.8 }} style={{ pointerEvents: done ? 'none' : 'auto' }} />
         </div>
       </Reveal>
     </StorySection>
@@ -509,8 +401,11 @@ export function Cat() {
           </motion.span>
         ))}
       </AnimatePresence>
-      <MessageSlot className="cat-count" active={pets === 0 ? null : pets < 5 ? 'count' : pets < 10 ? 'likes' : 'whisperer'} messages={[
-        { id: 'count', content: <p>{t(pets === 1 ? 'petCount' : 'petsCount', { n: pets })}</p> },
+      <p className="cat-progress" role="status">
+        <span aria-hidden="true">{Math.min(pets, 5)}/5</span>
+        <span className="sr-only">{t('petProgress', { n: Math.min(pets, 5), total: 5 })}</span>
+      </p>
+      <MessageSlot className="cat-count" active={pets < 5 ? null : pets < 10 ? 'likes' : 'whisperer'} messages={[
         { id: 'likes', content: <p>{t('catLikes', { name: NAME })}</p> },
         { id: 'whisperer', content: <p>{t('catWhisperer')}</p> },
       ]} />
@@ -588,42 +483,7 @@ export function Sky() {
   )
 }
 
-/* ---------- letter + finale ---------- */
-export function Letter() {
-  const { t, content: { LETTER } } = useLanguage()
-  const hunt = useHunt()
-  return (
-    <StorySection id="letter" narrow>
-      <Reveal><span className="eyebrow" style={{ textAlign: 'center' }}>{t('oneMore')}</span></Reveal>
-      <Reveal delay={0.1}>
-        <div className="letter">
-          {LETTER.map((l, i) => (
-            <p key={i}>{l}</p>
-          ))}
-          <MessageSlot className="letter-signature" active={hunt.solved ? 'signed' : hunt.step === 0 ? 'start' : 'started'} messages={[
-            { id: 'signed', content: <p className="sign">{INITIALS}</p> },
-            { id: 'start', content: (
-              <div className="mystery">
-                <button className="hunt-start" onClick={() => hunt.start()}>
-                  <span className="mystery-seal" aria-hidden>?</span>
-                  <span>{t('findAuthor')}</span>
-                  <span className="hunt-start-arrow" aria-hidden>→</span>
-                </button>
-              </div>
-            ) },
-            { id: 'started', content: (
-              <div className="mystery-status">
-                <span className="mystery-seal" aria-hidden>?</span>
-                <span>{t('firstClue')}</span>
-              </div>
-            ) },
-          ]} />
-        </div>
-      </Reveal>
-    </StorySection>
-  )
-}
-
+/* ---------- finale ---------- */
 const FULL = motionValue(1)
 
 export function Finale({ onReplay }: { onReplay: () => void }) {

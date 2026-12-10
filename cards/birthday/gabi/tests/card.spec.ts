@@ -6,6 +6,17 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#story')).toBeVisible()
 })
 
+test('opens the envelope on refresh and replay', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Break the seal' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Break the seal' })).toBeVisible()
+  await expect(page.locator('#story')).toHaveCount(0)
+  await page.goto('/?lang=en#story')
+  await page.getByRole('button', { name: 'Watch it again' }).click()
+  await expect(page.getByRole('button', { name: 'Break the seal' })).toBeVisible()
+})
+
 test('keeps the complete envelope, cake, and birthday-title journey working', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Break the seal' }).click()
@@ -20,7 +31,8 @@ test('keeps the complete envelope, cake, and birthday-title journey working', as
 
 test('keeps every chapter in stable document flow without horizontal drift', async ({ page }) => {
   const sections = page.locator('#story > section')
-  await expect(sections).toHaveCount(10)
+  await expect(sections).toHaveCount(8)
+  await expect(page.locator('#wishes, #letter')).toHaveCount(0)
 
   const layout = await page.evaluate(() => {
     const chapters = [...document.querySelectorAll<HTMLElement>('#story > section')]
@@ -39,16 +51,11 @@ test('keeps every chapter in stable document flow without horizontal drift', asy
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth)
 })
 
-test('supports keyboard interaction for wishes and the scratch card', async ({ page }) => {
-  const card = page.getByRole('group', { name: /Higher trails birthday wish/ })
-  await card.focus()
-  await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('group', { name: /Slow mornings birthday wish/ })).toBeVisible()
-
+test('supports keyboard interaction for the scratch card', async ({ page }) => {
   const scratch = page.getByRole('button', { name: /Scratch card\. Press Enter/ })
   await scratch.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByText('For your brightest days')).toBeVisible()
+  await expect(page.getByText('Looking back')).toBeVisible()
 })
 
 test('has no automatically detectable serious accessibility violations', async ({ page }) => {
@@ -57,27 +64,17 @@ test('has no automatically detectable serious accessibility violations', async (
   expect(serious).toEqual([])
 })
 
-test('cat looks upward after its clue is found and keeps the pose on further taps', async ({ page }) => {
-  await page.getByRole('button', { name: 'Find out who wrote it' }).click()
-  await page.getByRole('button', { name: 'Happy Endings', exact: true }).click()
-  const flag = page.getByRole('button', { name: 'The flag at the summit' })
-  await flag.scrollIntoViewIfNeeded()
-  await flag.click({ timeout: 10_000 })
+test('shows petting progress up to five and preserves the cat milestones', async ({ page }) => {
   const cat = page.getByRole('button', { name: 'Pet the cat', exact: true })
-  await cat.scrollIntoViewIfNeeded()
-  const head = page.locator('.cat-head')
-  const before = await head.boundingBox()
-  await cat.click()
-  await expect(page.locator('.tracker-clue')).toContainText('cat keeps looking up')
-  await expect.poll(async () => (await head.boundingBox())!.y - before!.y).toBeLessThan(-8)
-  await expect(page.locator('.cat-eyes')).toBeVisible()
-  await expect.poll(() => page.locator('.cat-pupils').evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m42)).toBeCloseTo(-4, 1)
-  await page.screenshot({ path: `/tmp/cat-clue-${test.info().project.name}.png` })
-  await cat.click()
-  await expect(page.locator('.cat-eyes')).toBeVisible()
-  await expect(page.locator('.cat-eyes')).toHaveCSS('animation-name', 'none')
-  await expect.poll(async () => (await head.boundingBox())!.y - before!.y).toBeLessThan(-8)
-  await page.getByRole('button', { name: 'An old, bright star' }).focus()
-  await page.keyboard.press('Enter')
-  await expect(head).not.toHaveClass(/cat-head-looking-up/)
+  const progress = page.locator('.cat-progress [aria-hidden="true"]')
+  await expect(progress).toHaveText('0/5')
+  for (let count = 1; count <= 10; count += 1) {
+    await cat.click()
+    await expect(progress).toHaveText(`${Math.min(count, 5)}/5`)
+    if (count === 5) await expect(page.getByText('She likes you, Gabi.', { exact: true })).toBeVisible()
+  }
+  await expect(page.getByText('Certified cat whisperer.', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Български', exact: true }).click()
+  await expect(progress).toHaveText('5/5')
+  await expect(page.getByText('Котките определено те разбират.', { exact: true })).toBeVisible()
 })

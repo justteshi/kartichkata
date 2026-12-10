@@ -4,7 +4,7 @@ import { Bursts, Petals } from './fx'
 import { HuntProvider } from './hunt'
 import { Cake, Envelope } from './Intro'
 import { LanguageSwitch } from './i18n'
-import { Bloom, Cat, Finale, Hero, Hike, Letter, Scratch, Shelf, Sky, Wishes } from './Sections'
+import { Bloom, Cat, Finale, Hero, Hike, Scratch, Shelf, Sky } from './Sections'
 
 type Stage = 'envelope' | 'cake' | 'story'
 
@@ -16,19 +16,19 @@ function Story({ onReplay }: { onReplay: () => void }) {
       <Bloom />
       <Shelf />
       <Hike />
-      <Wishes />
       <Scratch />
       <Sky />
       <Cat />
-      <Letter />
       <Finale onReplay={onReplay} />
     </main>
   )
 }
 
 export default function App() {
-  // open with #story to skip the envelope and cake
-  const [stage, setStage] = useState<Stage>(location.hash === '#story' ? 'story' : 'envelope')
+  // #story remains available for direct content previews.
+  const [stage, setStage] = useState<Stage>(
+    location.hash === '#story' ? 'story' : 'envelope',
+  )
   // bumping `run` remounts everything, so every section starts fresh
   const [run, setRun] = useState(0)
   useEffect(() => { scrollTo(0, 0) }, [stage, run])

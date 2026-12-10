@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Petal } from './art'
 import { useEntranceAnimation } from './StorySection'
 
@@ -14,12 +14,14 @@ type Particle = { angle: number; distance: number; rotate: number }
 type B = { id: number; x: number; y: number; particles: Particle[] }
 
 export function Bursts() {
+  const reducedMotion = useReducedMotion()
   const [items, setItems] = useState<B[]>([])
   useEffect(() => {
+    if (reducedMotion) return
     let id = 0
     const timers = new Set<number>()
     const add = (x: number, y: number, n: number) => {
-      const particles = Array.from({ length: n }, (_, i) => ({
+      const particles = Array.from({ length: Math.max(3, Math.round(n * 0.6)) }, (_, i) => ({
         angle: (i / n) * Math.PI * 2 + Math.random() * 0.6,
         distance: 50 + Math.random() * 60,
         rotate: (Math.random() - 0.5) * 300,
@@ -45,7 +47,7 @@ export function Bursts() {
       window.removeEventListener('click', onTap)
       timers.forEach(clearTimeout)
     }
-  }, [])
+  }, [reducedMotion])
 
   return (
     <div className="bursts" aria-hidden>
@@ -69,11 +71,11 @@ export function Bursts() {
 }
 
 /** Slow, sparse petals drifting down behind everything. Pure CSS animation = smooth. */
-export function Petals({ count = 12 }: { count?: number }) {
+export function Petals({ count = 7 }: { count?: number }) {
   const petals = useMemo(
     () => Array.from({ length: count }, (_, i) => {
       const dur = 18 + Math.random() * 14
-      return { left: Math.random() * 100, size: 11 + Math.random() * 10, dur, delay: -Math.random() * dur, sway: 3 + Math.random() * 3, tone: i, op: 0.5 + Math.random() * 0.4 }
+      return { left: Math.random() * 100, size: 11 + Math.random() * 10, dur, delay: -Math.random() * dur, sway: 3 + Math.random() * 3, tone: i, op: 0.22 + Math.random() * 0.2 }
     }),
     [count],
   )

@@ -29,7 +29,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const copy = translations[locale]
     document.documentElement.lang = locale
     document.title = copy.ui.pageTitle
-    document.querySelector('meta[name="description"]')?.setAttribute('content', copy.ui.description)
+    const metadata = {
+      'meta[name="description"]': copy.ui.description,
+      'meta[property="og:title"]': copy.ui.pageTitle,
+      'meta[property="og:description"]': copy.ui.description,
+      'meta[property="og:locale"]': locale === 'bg' ? 'bg_BG' : 'en_US',
+      'meta[property="og:locale:alternate"]': locale === 'bg' ? 'en_US' : 'bg_BG',
+      'meta[name="twitter:title"]': copy.ui.pageTitle,
+      'meta[name="twitter:description"]': copy.ui.description,
+      'meta[property="og:image:alt"]': copy.ui.socialImageAlt,
+      'meta[name="twitter:image:alt"]': copy.ui.socialImageAlt,
+    }
+    for (const [selector, value] of Object.entries(metadata)) {
+      document.querySelector(selector)?.setAttribute('content', value)
+    }
     try { localStorage.setItem('gabi-language', locale) } catch { /* Optional preference. */ }
   }, [locale])
   return <Context.Provider value={{ locale, setLocale }}>{children}</Context.Provider>
