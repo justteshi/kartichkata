@@ -15,6 +15,7 @@
     "dev:website": "pnpm --filter @kartichkata/website dev",
     "dev:birthday-gabi": "pnpm --filter @kartichkata/birthday-gabi dev",
     "dev:na-gabi": "pnpm --filter @kartichkata/na-gabi dev",
-    "dev:christmas": "pnpm --filter @kartichkata/xmas-cards dev"
+    "dev:christmas": "pnpm --filter @kartichkata/xmas-cards dev",
+    "dev:bozhuri-za-gabi": "pnpm --filter @kartichkata/bozhuri-za-gabi dev"
   }
 }

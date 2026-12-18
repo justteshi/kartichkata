@@ -9,6 +9,7 @@ Kartichkata (kartichkata.com) is a personal creative project for creating person
 | `@kartichkata/website` | `apps/website` | 5173 | `kartichkata.com` |
 | `@kartichkata/birthday-gabi` | `cards/birthday/gabi` | 5174 | To be configured separately |
 | `@kartichkata/na-gabi` | `cards/personal/na-gabi` | 5175 | `na-gabi.kartichkata.com` |
+| `@kartichkata/bozhuri-za-gabi` | `cards/personal/bozhuri-za-gabi` | 5177 | To be configured separately |
 | `@kartichkata/xmas-cards` | `cards/christmas/xmas-cards` | 5176 | `xmas.kartichkata.com` |
 
 `packages/`, `templates/` and `scripts/` are reserved for concrete needs. The scripts directory contains a workspace script guard.
@@ -32,7 +33,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the local URL printed by Vite (normally http://localhost:5173). None of the four apps requires environment variables. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` is an optional browser-test override, not a production requirement.
+Open the local URL printed by Vite (normally http://localhost:5173). None of the five apps requires environment variables. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` is an optional browser-test override, not a production requirement.
 
 | Command | Purpose |
 | --- | --- |
@@ -40,6 +41,7 @@ Open the local URL printed by Vite (normally http://localhost:5173). None of the
 | `pnpm dev:birthday-gabi` | Start the birthday card on 5174 |
 | `pnpm dev:na-gabi` | Start the personal card on 5175 |
 | `pnpm dev:christmas` | Start the archive on 5176 |
+| `pnpm dev:bozhuri-za-gabi` | Start the peony card on 5177 |
 | `pnpm dev:all` | Start all workspace dev servers in parallel |
 | `pnpm build` | Build all workspaces recursively |
 | `pnpm lint` | Lint all workspaces, treating warnings as failures |
@@ -73,7 +75,7 @@ Indexing directives are advisory, not access control. A public deployment can be
 
 ## Vercel deployment
 
-Each application is a separate Vercel project connected to the same GitHub repository and the same production branch, `main`. Root Directory is a Vercel project setting, not a `vercel.json` property. The homepage is already deployed. This migration does not deploy applications or modify remote project settings. Use the four exact app directories and domains in the architecture table.
+Each application is a separate Vercel project connected to the same GitHub repository and the same production branch, `main`. Root Directory is a Vercel project setting, not a `vercel.json` property. The homepage is already deployed. This migration does not deploy applications or modify remote project settings. Use the exact app directories and domains in the architecture table.
 
 | Setting | Website | Future card |
 | --- | --- | --- |
