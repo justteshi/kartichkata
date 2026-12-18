@@ -395,6 +395,7 @@ section.sky h2 em { color: #f3b8c9; }
 .single-section .dedication-card { margin-top: 12px; z-index: 1; }
 /* A loose notebook page, with punched holes and a torn bottom edge. */
 .dedication-card {
+  --rule-spacing: 28px;
   --note-left: clamp(38px, 7vw, 56px);
   --note-right: clamp(20px, 4vw, 36px);
   position: relative;
@@ -428,6 +429,30 @@ section.sky h2 em { color: #f3b8c9; }
   border-inline: 1px dashed #c5ac8060;
   transform: rotate(-5deg);
   pointer-events: none;
+}
+/* Anchor the rules to the writing, independent of the heading's size. */
+.notebook-writing {
+  position: relative;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: var(--rule-spacing);
+  display: flow-root;
+}
+.notebook-writing::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: -8px;
+  left: calc(-1 * var(--note-left));
+  right: calc(-1 * var(--note-right));
+  background: repeating-linear-gradient(to bottom, transparent 0 22px, #9cb8cc40 22px 23px, transparent 23px var(--rule-spacing));
+  pointer-events: none;
+}
+.dedication-message {
+  color: #584b42;
+  font-style: italic;
+  margin: 0 0 var(--rule-spacing);
 }
 .dedication-card h1 { margin-bottom: 28px; }
 .dedication-signature {

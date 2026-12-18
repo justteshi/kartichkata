@@ -12,9 +12,8 @@ import { MessageSlot, StorySection } from './StorySection'
 /* ---------- hero ---------- */
 const HERO_ENTRANCE_DELAY = 0.2
 // letters animate one by one, but each word stays unbreakable so lines never split mid-word
-function Letters({ text, delay, onComplete }: { text: string; delay: number; onComplete?: () => void }) {
+function Letters({ text, delay }: { text: string; delay: number }) {
   const reducedMotion = useReducedMotion()
-  const lastIndex = [...text.replace(/ /g, '')].length - 1
   let n = 0
   return (
     <>
@@ -31,7 +30,6 @@ function Letters({ text, delay, onComplete }: { text: string; delay: number; onC
                 initial={reducedMotion ? false : { opacity: 0, y: '0.4em', filter: 'blur(8px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 1, delay: delay + i * 0.05, ease }}
-                onAnimationComplete={i === lastIndex ? onComplete : undefined}
               >
                 {c}
               </motion.span>
@@ -44,13 +42,48 @@ function Letters({ text, delay, onComplete }: { text: string; delay: number; onC
   )
 }
 
+const WORD_STAGGER = 0.06
+const WORD_DURATION = 0.5
+
+function FadingWords({ words, delay, onComplete }: {
+  words: string[]
+  delay: number
+  onComplete?: () => void
+}) {
+  const reducedMotion = useReducedMotion()
+  if (reducedMotion) return <>{words.join(' ')}</>
+
+  return (
+    <>
+      <span className="sr-only">{words.join(' ')}</span>
+      <span aria-hidden="true">
+        {words.map((word, index) => (
+          <Fragment key={index}>
+            {index > 0 && ' '}
+            <motion.span
+              className="word"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: WORD_DURATION, delay: delay + index * WORD_STAGGER, ease }}
+              onAnimationComplete={index === words.length - 1 ? onComplete : undefined}
+            >
+              {word}
+            </motion.span>
+          </Fragment>
+        ))}
+      </span>
+    </>
+  )
+}
+
 function DedicationCard() {
-  const { t, content: { NAME } } = useLanguage()
+  const { t, content: { NAME, LETTER } } = useLanguage()
   const reducedMotion = useReducedMotion()
   const [animatedSignatureSrc, setAnimatedSignatureSrc] = useState<string>()
   const signatureSrc = reducedMotion
     ? `${import.meta.env.BASE_URL}images/letter-signature.png`
     : animatedSignatureSrc
+  let paragraphDelay = 0.6
   const startSignature = () => {
     if (reducedMotion) return
 
@@ -63,10 +96,22 @@ function DedicationCard() {
       <h1 aria-label={`${t('dedication')} ${NAME}`}>
         <Letters text={t('dedication')} delay={HERO_ENTRANCE_DELAY} />
         {' '}
-        <span className="name"><Letters text={NAME} delay={1.0} onComplete={startSignature} /></span>
+        <span className="name"><Letters text={NAME} delay={1.0} /></span>
       </h1>
-      <div className="dedication-signature">
-        {signatureSrc && <img src={signatureSrc} alt="" width={768} height={506} />}
+      <div className="notebook-writing">
+        {LETTER.map((paragraph, index) => {
+          const words = paragraph.split(/\s+/)
+          const delay = paragraphDelay
+          paragraphDelay += words.length * WORD_STAGGER
+          return (
+            <p className="dedication-message" key={index}>
+              <FadingWords words={words} delay={delay} onComplete={index === LETTER.length - 1 ? startSignature : undefined} />
+            </p>
+          )
+        })}
+        <div className="dedication-signature">
+          {signatureSrc && <img src={signatureSrc} alt="" width={768} height={506} />}
+        </div>
       </div>
     </div>
   )
