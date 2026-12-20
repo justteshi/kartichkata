@@ -1,6 +1,6 @@
 # Kartichkata
 
-Kartichkata (kartichkata.com) is a personal creative project for creating personalized digital greeting cards for friends and family. This frontend-only monorepo uses React, TypeScript, Vite, pnpm Workspaces and separate Vercel projects. There is no backend or database.
+Kartichkata (kartichkata.com) is a personal creative project for creating personalized digital greeting cards for friends and family. The monorepo uses React, TypeScript, Vite, pnpm Workspaces and separate Vercel projects. The apps are static except for one [Pushover notification function](cards/personal/bozhuri-za-gabi/README.md#open-notifications) in the peony card. There is no database.
 
 ## Architecture
 
@@ -9,7 +9,7 @@ Kartichkata (kartichkata.com) is a personal creative project for creating person
 | `@kartichkata/website` | `apps/website` | 5173 | `kartichkata.com` |
 | `@kartichkata/birthday-gabi` | `cards/birthday/gabi` | 5174 | To be configured separately |
 | `@kartichkata/na-gabi` | `cards/personal/na-gabi` | 5175 | `na-gabi.kartichkata.com` |
-| `@kartichkata/bozhuri-za-gabi` | `cards/personal/bozhuri-za-gabi` | 5177 | To be configured separately |
+| `@kartichkata/bozhuri-za-gabi` | `cards/personal/bozhuri-za-gabi` | 5177 | `bozhuri-za-gabi.kartichkata.com` |
 | `@kartichkata/xmas-cards` | `cards/christmas/xmas-cards` | 5176 | `xmas.kartichkata.com` |
 
 `packages/`, `templates/` and `scripts/` are reserved for concrete needs. The scripts directory contains a workspace script guard.

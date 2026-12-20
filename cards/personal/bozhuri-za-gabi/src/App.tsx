@@ -1,8 +1,10 @@
 import {useEffect, useState} from 'react'
 import {mountPeonies} from './peonies.js'
+import {watchCardOpen} from './watchCardOpen'
 
 export default function App() {
     useEffect(() => mountPeonies(), [])
+    useEffect(watchCardOpen, [])
     const [reducedMotion, setReducedMotion] = useState(
         () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
     )

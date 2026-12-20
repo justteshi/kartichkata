@@ -19,6 +19,7 @@
     "allowJs": true
   },
   "include": [
-    "src"
+    "src",
+    "api"
   ]
 }
