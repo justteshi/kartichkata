@@ -55,7 +55,9 @@ The archive excludes the featured year, drafts, and cards whose publication date
 3. At the intended time, add the final image to `public/cards/`, set the featured entry’s `image`, and change its status to `published`.
 4. Run the tests and build, then deploy the updated `dist/` or trigger your hosting provider’s build. Open the production site and verify that the envelope opens into the original card.
 
-Use an ISO timestamp with an explicit UTC offset or `Z`. The current reveal is `2026-12-25T00:00:00+02:00`, equivalent to 22:00 UTC on December 24. If the featured card also has a `publicationDate`, the later timestamp governs delivery. After expiry the envelope stays sealed if the card is a draft or the original image cannot load.
+Use an ISO timestamp with an explicit UTC offset or `Z`. The 2026 card unlocks at noon in Sofia on December 25 (`2026-12-25T12:00:00+02:00`, 10:00 UTC). If the featured card also has a `publicationDate`, the later timestamp governs delivery. After expiry the envelope stays sealed if the card is a draft or the original image cannot load.
+
+Set `aiGenerated: true` on a card to show a small AI label beside its year in the viewer.
 
 A browser countdown and a draft status control presentation only. A future-dated card in deployed assets can be retrieved before its reveal. Keep unpublished files out of the public build if they must remain secret.
 

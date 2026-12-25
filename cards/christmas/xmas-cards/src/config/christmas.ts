@@ -5,6 +5,7 @@ export interface ChristmasCard {
   image?: string;
   thumbnail?: string;
   imageAlt?: string;
+  aiGenerated?: boolean;
   publicationDate?: string;
   status: 'draft' | 'published';
   placeholder?: { theme: 'cranberry' | 'gold' | 'evergreen'; greeting: string; caption: string };
@@ -20,9 +21,14 @@ export interface ChristmasConfig {
 export const christmasConfig: ChristmasConfig = {
   featuredYear: 2026,
   establishedYear: 2026,
-  revealDate: '2026-12-25T00:00:00+02:00',
+  revealDate: '2026-12-25T12:00:00+02:00',
   cards: [
-    { year: 2026, title: 'The 2026 Christmas Card', status: 'draft' },
+    {
+      year: 2026, title: 'The 2026 Christmas Card', status: 'published',
+      image: 'cards/2026.png',
+      imageAlt: 'A Christmas tree decorated with photos of a woman skiing and holding a dog, framed by lights and colorful Christmas 2026 lettering.',
+      aiGenerated: true,
+    },
     {
       year: 2025, title: 'Christmas 2025', status: 'published',
       image: 'cards/2025.webp', thumbnail: 'cards/2025-thumb.webp',

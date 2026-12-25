@@ -95,6 +95,7 @@ export function mountFeatured(config: ChristmasConfig, open: OpenLightbox, viewe
     image.src = asset(card.image);
     void image.decode().then(() => {
       available = true;
+      image.classList.toggle('is-sideways', image.naturalHeight > image.naturalWidth);
       insert.append(image);
       renderExpired();
     }).catch(() => renderExpired());
@@ -105,19 +106,19 @@ export function mountFeatured(config: ChristmasConfig, open: OpenLightbox, viewe
 
   envelope.addEventListener('click', () => {
     if (!card || envelope.disabled || opening) return;
-    if (opened || motion.matches) {
-      envelope.classList.add('is-open');
+    envelope.classList.add('is-open');
+    const showCard = () => {
       opened = true;
-      open(viewerCards(), card, envelope);
+      opening = false;
+      const source = insert.querySelector('.is-sideways')?.getBoundingClientRect();
+      open(viewerCards(), card, envelope, source);
+    };
+    if (opened || motion.matches) {
+      showCard();
       return;
     }
     opening = true;
-    envelope.classList.add('is-open');
-    window.setTimeout(() => {
-      opened = true;
-      opening = false;
-      open(viewerCards(), card, envelope);
-    }, 960);
+    window.setTimeout(showCard, 960);
   });
 
   return () => available ? card : undefined;
